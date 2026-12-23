@@ -79,11 +79,6 @@ build/
 hardware/build/
 hardware/build-validation/
 
-# --- Benchmark / runtime output (keep locally, never commit) ---
-benchmark_output/
-*.txt
-!README.md
-
 # --- Xilinx Vivado / ISE Artifacts ---
 *.jou
 *.log
