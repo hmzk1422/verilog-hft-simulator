@@ -1,5 +1,11 @@
+import sys
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
+
+# Allow running from the repository root or from simulator/.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from executor import run_economic_backtest
 
 # Create test data

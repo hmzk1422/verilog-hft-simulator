@@ -20,20 +20,35 @@ Phase 1 (static) and Phase 2 (dynamic) to determine which execution
 strategy is more profitable for our arbitrage signals.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine
-from simulator.research.preprocessing import prepare_signals
-from simulator.research.liquidity_capacity import (
-    reconstruct_book_with_depth,
-    FEE_HURDLE_BPS,
-    QTY_GRID,
-    N_LEVELS,
-    generate_capacity_report,
-    walk_book_vwap,
-)
+
+try:
+    from simulator.research.preprocessing import prepare_signals
+    from simulator.research.liquidity_capacity import (
+        reconstruct_book_with_depth,
+        FEE_HURDLE_BPS,
+        QTY_GRID,
+        N_LEVELS,
+        generate_capacity_report,
+        walk_book_vwap,
+    )
+except ImportError:  # running from inside simulator/research
+    from preprocessing import prepare_signals
+    from liquidity_capacity import (
+        reconstruct_book_with_depth,
+        FEE_HURDLE_BPS,
+        QTY_GRID,
+        N_LEVELS,
+        generate_capacity_report,
+        walk_book_vwap,
+    )
 
 DB_URL = "postgresql://market:market@localhost:5433/market_data"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 # Limit order commission: 0.02% per leg = 0.04% round-trip
 LIMIT_FEE_HURDLE_BPS = 0.0002  # per leg
@@ -1153,20 +1168,22 @@ if __name__ == "__main__":
     )
 
     # Step 4: Save results
-    df_limit.to_parquet("data/limit_order_simulation_results.parquet")
-    print(f"\nLimit order results saved to data/limit_order_simulation_results.parquet")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = DATA_DIR / "limit_order_simulation_results.parquet"
+    df_limit.to_parquet(out_path)
+    print(f"\nLimit order results saved to {out_path}")
     print(f"Saved {len(df_limit)} result rows.")
 
     # Step 5: Load market order results for comparison
     try:
-        df_static = pd.read_parquet("data/liquidity_capacity_results.parquet")
+        df_static = pd.read_parquet(DATA_DIR / "liquidity_capacity_results.parquet")
         print(f"\nLoaded static market order results: {len(df_static)} rows")
     except FileNotFoundError:
         print("\nStatic market order results not found. Run liquidity_capacity.py first.")
         df_static = None
 
     try:
-        df_dynamic = pd.read_parquet("data/liquidity_capacity_dynamic.parquet")
+        df_dynamic = pd.read_parquet(DATA_DIR / "liquidity_capacity_dynamic.parquet")
         print(f"Loaded dynamic market order results: {len(df_dynamic)} rows")
     except FileNotFoundError:
         print("Dynamic market order results not found. Run liquidity_capacity_dynamic.py first.")

@@ -1,6 +1,10 @@
+import sys
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
-from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from executor import run_economic_backtest, generate_economic_report
 
 print("=" * 70)
@@ -8,7 +12,7 @@ print("RUNNING EMPIRICAL DECAY ANALYSIS ON SIMULATION DATA")
 print("=" * 70)
 
 # Load the simulation data
-data_file = Path("DeepMarket/ABIDES/research/data/limit_order_all_qtys.parquet")
+data_file = Path(__file__).resolve().parent / "DeepMarket/ABIDES/research/data/limit_order_all_qtys.parquet"
 if not data_file.exists():
     print(f"ERROR: Data file not found: {data_file}")
     exit(1)
@@ -52,7 +56,7 @@ else:
         from datetime import datetime
         import json
         
-        output_dir = Path("research/output")
+        output_dir = Path(__file__).resolve().parent / "research/output"
         output_dir.mkdir(parents=True, exist_ok=True)
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

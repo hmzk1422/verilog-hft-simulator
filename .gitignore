@@ -74,6 +74,16 @@ venv/
 *.pyc
 *.pyo
 
+# --- C++ build dirs (all platforms) ---
+build/
+hardware/build/
+hardware/build-validation/
+
+# --- Benchmark / runtime output (keep locally, never commit) ---
+benchmark_output/
+*.txt
+!README.md
+
 # --- Xilinx Vivado / ISE Artifacts ---
 *.jou
 *.log
@@ -98,5 +108,14 @@ venv/
 *.ip_cache/
 *.srcs/utils_1/
 
-market_data_engine.txt
-market_data_engine_benchmark.txt
+# UNCOMMENT THIS IF NEEDED: I only kept it commented to show the result.
+
+#market_data_engine.txt
+#market_data_engine_benchmark.txt
+
+# Raw benchmark run logs quoted by LATENCY_BENCHMARK.md
+#!benchmark_output/
+#!benchmark_output/*.txt
+#!benchmark_output/matrix/
+#!benchmark_output/matrix/*.txt
+#!benchmark_output/matrix/*.md
