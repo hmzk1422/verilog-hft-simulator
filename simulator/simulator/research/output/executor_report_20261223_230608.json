@@ -1,0 +1,187 @@
+{
+  "timestamp": "20261223_230608",
+  "simulation_file": "C:\\Users\\Himaska\\Documents\\Projects\\Business_Projects\\market-microstructure-engine\\simulator\\DeepMarket\\ABIDES\\research\\data\\limit_order_qty_0.1.parquet",
+  "n_records": 3089,
+  "fee_hurdle_analysis": {
+    "perp_spot_same_exchange": {
+      "perp_fee": 59.99999999999999,
+      "spot_fee": 59.99999999999999,
+      "funding_cost": 1.1407711613050422,
+      "withdrawal_cost": 0.0,
+      "total_hurdle_usd": 121.14077116130503,
+      "total_hurdle_bps": 12.114077116130503
+    },
+    "cex_to_cex": {
+      "venue_a_fee": 20.0,
+      "venue_b_fee": 10.0,
+      "venue_a_withdrawal": 0.0,
+      "venue_b_withdrawal": 0.0,
+      "total_hurdle_usd": 30.0,
+      "total_hurdle_bps": 2.9999999999999996
+    },
+    "cex_to_dex": {
+      "cex_taker_fee": 50.0,
+      "dex_swap_fee": 29.999999999999996,
+      "gas_cost": 450.0,
+      "total_hurdle_usd": 530.0,
+      "total_hurdle_bps": 53.0
+    },
+    "observed_net_spread": {
+      "mean_bps": -35.641674722232366,
+      "median_bps": -76.06727000001018,
+      "std_bps": 57.2747672811339,
+      "min_bps": -180.06654000000583,
+      "max_bps": 25.74679999999563
+    }
+  },
+  "decay_analysis": {
+    "n_signals": 3089,
+    "n_filled": 72,
+    "ttf_metrics": {
+      "n_filled": 72,
+      "ttf_mean_ms": 8888.746268656716,
+      "ttf_median_ms": 10040.0,
+      "ttf_p25_ms": 5100.0,
+      "ttf_p75_ms": 12179.5,
+      "ttf_p95_ms": 13923.199999999999,
+      "ttf_max_ms": 22904.0,
+      "ttf_min_ms": 6.0
+    },
+    "spread_quantiles": [
+      {
+        "quantile": 0,
+        "n_opportunities": 20,
+        "min_spread_bps": -180.06654000000583,
+        "median_spread_bps": -86.1716600000131,
+        "mean_spread_bps": -95.51615700001302,
+        "max_spread_bps": -86.07168000001455,
+        "estimated_half_life_ms": NaN,
+        "estimated_half_life_sec": NaN
+      },
+      {
+        "quantile": 1,
+        "n_opportunities": 16,
+        "min_spread_bps": -78.50060000000873,
+        "median_spread_bps": -78.45061000000945,
+        "mean_spread_bps": -78.45061000000945,
+        "max_spread_bps": -78.40062000001018,
+        "estimated_half_life_ms": NaN,
+        "estimated_half_life_sec": NaN
+      },
+      {
+        "quantile": 2,
+        "n_opportunities": 7,
+        "min_spread_bps": -73.73392000001019,
+        "median_spread_bps": 15.262139999995632,
+        "mean_spread_bps": -9.266642857152005,
+        "max_spread_bps": 21.154159999989812,
+        "estimated_half_life_ms": 278.88397067755,
+        "estimated_half_life_sec": 0.27888397067755
+      },
+      {
+        "quantile": 3,
+        "n_opportunities": 21,
+        "min_spread_bps": 21.254179999988356,
+        "median_spread_bps": 22.09955999998981,
+        "mean_spread_bps": 21.974028571418245,
+        "max_spread_bps": 22.09955999998981,
+        "estimated_half_life_ms": 313.9813569726851,
+        "estimated_half_life_sec": 0.3139813569726851
+      },
+      {
+        "quantile": 4,
+        "n_opportunities": 8,
+        "min_spread_bps": 24.574199999991265,
+        "median_spread_bps": 25.74679999999563,
+        "mean_spread_bps": 25.343027499995266,
+        "max_spread_bps": 25.74679999999563,
+        "estimated_half_life_ms": 328.6414840017847,
+        "estimated_half_life_sec": 0.3286414840017847
+      }
+    ],
+    "fill_by_size": [
+      {
+        "qty_btc": 0.1,
+        "n_signals": 3089,
+        "n_filled": 72,
+        "fill_rate": 0.02330851408222726
+      }
+    ]
+  },
+  "liquidity_capacity": {
+    "n_total_signals": 3089,
+    "n_filled": 72,
+    "fee_hurdle_bps": 4.0,
+    "fill_rate": 0.02330851408222726,
+    "by_order_size": [
+      {
+        "qty_btc": 0.1,
+        "n_signals": 3089,
+        "n_filled": 72,
+        "fill_rate": 0.02330851408222726,
+        "avg_net_spread": -35.641674722232366,
+        "median_net_spread": -76.06727000001018,
+        "profitable_rate": 0.4722222222222222,
+        "avg_ttf_sec": 24.442722222222226,
+        "median_ttf_sec": 13.843499999999999
+      }
+    ],
+    "capacity_analysis": {
+      "max_profitable_size_btc": NaN,
+      "note": "Requires liquidity snapshot data for precise calculation"
+    },
+    "market_impact_coefficient": {
+      "a": 4.66477716166004,
+      "b": -0.6688309021504909,
+      "r_squared": -0.005260795822061626,
+      "n_samples": 34
+    }
+  },
+  "research_questions": {
+    "RQ1": {
+      "question": "What is the empirical decay rate and half-life of cross-exchange price discrepancies?",
+      "findings": {
+        "time_to_fill_median_ms": 10040.0,
+        "time_to_fill_mean_ms": 8888.746268656716,
+        "time_to_fill_p95_ms": 13923.199999999999,
+        "note": "Half-life estimated from time-to-fill distribution"
+      }
+    },
+    "RQ2": {
+      "question": "How do dynamic fee hurdles determine optimal net-of-fee entry thresholds?",
+      "findings": {
+        "perp_spot_same_exchange_bps": 12.114077116130503,
+        "cex_cex_bps": 2.9999999999999996,
+        "cex_dex_bps": 53.0,
+        "observed_net_spread": {
+          "mean_bps": -35.641674722232366,
+          "median_bps": -76.06727000001018,
+          "std_bps": 57.2747672811339,
+          "min_bps": -180.06654000000583,
+          "max_bps": 25.74679999999563
+        }
+      }
+    },
+    "RQ3": {
+      "question": "What are the effective capital capacity limits?",
+      "findings": {
+        "max_profitable_size_btc": 0.0,
+        "profitable_sizes": [],
+        "capacity_curve": [
+          {
+            "qty_btc": 0.1,
+            "n_signals": 3089,
+            "n_filled": 72,
+            "fill_rate": 0.02330851408222726,
+            "avg_net_spread": -35.641674722232366,
+            "median_net_spread": -76.06727000001018,
+            "profitable_rate": 0.4722222222222222,
+            "avg_ttf_sec": 24.442722222222226,
+            "median_ttf_sec": 13.843499999999999
+          }
+        ],
+        "note": "Based on 50% profitability threshold"
+      }
+    }
+  }
+}

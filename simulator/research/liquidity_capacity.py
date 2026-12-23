@@ -12,15 +12,26 @@ Fee hurdle assumptions (from user):
   - We use 0.10% (10 bps) as the hurdle since we're measuring market-order capacity.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine
-from simulator.research.preprocessing import prepare_signals, reconstruct_continuous_book
+
+try:
+    from simulator.research.preprocessing import (
+        prepare_signals,
+        reconstruct_continuous_book,
+    )
+except ImportError:  # running from inside simulator/research
+    from preprocessing import prepare_signals, reconstruct_continuous_book
 
 DB_URL = "postgresql://market:market@localhost:5433/market_data"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
-# Fee hurdle: 0.10% = 10 bps for market-order round-trip
-FEE_HURDLE_BPS = 0.0010
+# Market-order fee schedule: 0.05% (5 bps) per leg = 0.10% (10 bps) round-trip.
+FEE_PER_LEG_BPS = 0.0005
+FEE_HURDLE_BPS = FEE_PER_LEG_BPS  # per-leg rate used in the net-spread formula
 
 # Order size grid (in BTC units)
 QTY_GRID = np.array([0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0])
@@ -173,7 +184,7 @@ def compute_capacity_per_signal(
     n_signals = 0
 
     for i in range(len(df_signals)):
-        if abs(z[i]) < entry_z:
+        if not np.isfinite(z[i]) or abs(z[i]) < entry_z:
             continue
         n_signals += 1
         direction = 1 if z[i] >= entry_z else -1  # 1 = short perp / long spot
@@ -257,7 +268,8 @@ def generate_capacity_report(df_cap, fee_hurdle_bps=FEE_HURDLE_BPS):
 
     print("\n" + "=" * 70)
     print("=== LIQUIDITY CAPACITY REPORT ===")
-    print(f"Fee hurdle: {fee_hurdle_bps*10000:.1f} bps per leg")
+    print(f"Fee hurdle: {fee_hurdle_bps*10000:.1f} bps per leg "
+          f"({fee_hurdle_bps*2*10000:.1f} bps round-trip)")
     print("=" * 70)
 
     # 1. Edge decay curve: mean/median net spread by order size
@@ -368,8 +380,10 @@ if __name__ == "__main__":
     decay, exhaustion, signal_capacity = generate_capacity_report(df_capacity)
 
     # Step 6: Save results
-    df_capacity.to_parquet("research/data/liquidity_capacity_results.parquet")
-    print("\nResults saved to research/data/liquidity_capacity_results.parquet")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = DATA_DIR / "liquidity_capacity_results.parquet"
+    df_capacity.to_parquet(out_path)
+    print(f"\nResults saved to {out_path}")
 
 """
 Explanation:
