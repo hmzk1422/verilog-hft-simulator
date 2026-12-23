@@ -1,12 +1,22 @@
-# Market Microstructure Ingestion Engine PoW
+# Market Microstructure Ingestion Engine
 Author      : hmzk1422  
 Version     : v1.0.0
 
 ## Why this repo exists
 
-This is my experiment ground. I use it to play with OS internals (queues, CPU affinity, IRQs, wait strategies) so I can further refine SODOM, another trading algo of mine. It is also where I learn how arbitrage algorithms work.
+A low-latency cross-venue market-data ingestion and spread-detection engine. It pairs Bybit and Binance best-bid/offer quotes through a SystemVerilog spread detector (Verilated), routes candidates through a lock-free SPSC ring, and applies a rolling z-score gate in C++ before paper execution. Built to sharpen OS-internals skills (CPU affinity, IRQ isolation, wait strategies, lock-free queues) for SODOM, my intraday-momentum-composite trading system, and to validate cross-venue arbitrage signal logic.
 
-> **Current scope:** This repository is a Verilator based paper trading and market data prototype. Latency figures in the linked files are from specific past runs and are not a current performance guarantee. It does not send exchange orders or use a physical FPGA, DMA device, kernel bypass network stack, or fiber link.
+## Design boundary (what is and is not in this repo)
+
+| Component | Implemented | Not represented here |
+|---|---|---|
+| Market data | Public Bybit and Binance best bid/ask streams; ABIDES and deterministic synthetic sources | Raw Ethernet ingress, synchronized venue clocks |
+| RTL | Synthesizable fixed-point cross-venue fee/spread detector, exercised through Verilator | A deployed FPGA, physical clock rate, place-and-route timing closure |
+| C++ strategy | Recomputes net spread from copied prices, applies per-symbol z-score gate, returns simulate execute/reject decisions | Exchange order submission, guaranteed real fills, queue position |
+| Transport | Named shared-memory ring plus bounded lock-free SPSC response queues | PCIe, device DMA, kernel bypass |
+| Telemetry | Async TimescaleDB writer; p50/p95/p99/max latency histograms; queue-overflow counters | One-way latency without clock synchronization |
+
+All latency figures below are from software simulation in WSL, not bare-metal hardware. They are reproducible from the raw logs in `benchmark_output/` and trace to specific `--cpu-mode`, `--queue`, and `--wait` configurations.
 
 ## Verification and Benchmark results (Dec 2026)
 
@@ -43,5 +53,13 @@ sudo python3 benchmark_pipeline.py --matrix
 
 `--log PATH` also writes the full run output to PATH, so the quoted numbers can be traced to a raw file. Root is needed only for the CPU steps that move IRQs off the pinned cores (`--cpu-mode isolated` or `tuned`); without root those rows report `irqs_moved=0`. Add `--no-yosys` to skip the synthesis summary.
 
+## TLDR (Result from Benchmark V1 and V2)
+**Wait strategy determines tail latency**
+
+The pipeline is fast when it polls. Benchmark V2 shows the system reaches about **1 us or lower** with polling (`--wait spin`) configurations, versus about **18 us** with blocking (`--wait block`).
+
+The tail latency risk is not algorithmic — it is the wait strategy. Blocking on the ring yields the CPU and incurs context-switch wakeup latency. Busy polling (spin) keeps the strategy thread on-core and eliminates that risk.
+
+Use `--wait spin` (busy poll) for low-latency runs. Avoid `--wait block` in latency-sensitive paths.
 
 > NOTE: ABIDES imports and the Kernel could start with it, but as of now, no ABIDES result was produced in this environment. **We are still more focused on managing the pipelines and improving latency.**
