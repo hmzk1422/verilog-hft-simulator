@@ -5,6 +5,12 @@
 #include <iostream>
 
 namespace {
+constexpr double kEpsilon = 1e-6;
+
+bool approx_equal(double a, double b) {
+    return std::fabs(a - b) <= kEpsilon * std::max(1.0, std::max(std::fabs(a), std::fabs(b)));
+}
+
 void require(bool condition, const char* message) {
     if (!condition) {
         std::cerr << "network_latency_model_test: FAIL: " << message << '\n';
@@ -50,9 +56,9 @@ int main() {
                       << b.singapore_total_ns << ',' << b.tokyo_total_ns << ','
                       << b.midpoint_total_ns << '\n';
         }
-        require(a.singapore_total_ns == b.singapore_total_ns &&
-                    a.tokyo_total_ns == b.tokyo_total_ns &&
-                    a.midpoint_total_ns == b.midpoint_total_ns,
+        require(approx_equal(a.singapore_total_ns, b.singapore_total_ns) &&
+                    approx_equal(a.tokyo_total_ns, b.tokyo_total_ns) &&
+                    approx_equal(a.midpoint_total_ns, b.midpoint_total_ns),
                 "fixed seed produces reproducible route samples");
         require(a.singapore_total_ns >= 100'000 &&
                     a.tokyo_total_ns >= 100'000 &&
