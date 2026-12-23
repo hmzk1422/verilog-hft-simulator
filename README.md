@@ -4,7 +4,7 @@ Version     : v1.0.0
 
 ## Why this repo exists
 
-A low-latency cross-venue market-data ingestion and spread-detection engine. It pairs Bybit and Binance best-bid/offer quotes through a SystemVerilog spread detector (Verilated), routes candidates through a lock-free SPSC ring, and applies a rolling z-score gate in C++ before paper execution. Built to sharpen OS-internals skills (CPU affinity, IRQ isolation, wait strategies, lock-free queues) for SODOM, my intraday-momentum-composite trading system, and to validate cross-venue arbitrage signal logic.
+A low-latency cross-venue market-data ingestion and spread-detection engine. It pairs Bybit and Binance best-bid/offer quotes through a SystemVerilog spread detector (Verilated), routes candidates through a lock-free SPSC ring, and applies a rolling z-score gate in C++ before paper execution. Built to sharpen OS-internals skills (CPU affinity, IRQ isolation, wait strategies, lock-free queues) for SODOM trading system, and to validate cross-venue arbitrage signal logic.
 
 ## Design boundary (what is and is not in this repo)
 
